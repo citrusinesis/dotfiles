@@ -28,10 +28,12 @@
       lualine.enable = true;
       markdown-preview.enable = true;
       mini-ai.enable = true;
-      mini-icons.enable = true;
+      mini-icons = {
+        enable = true;
+        mockDevIcons = true;
+      };
       mini-pairs.enable = true;
       noice.enable = true;
-      notify.enable = true;
       nui.enable = true;
       persistence.enable = true;
       render-markdown.enable = true;
@@ -54,7 +56,6 @@
         texlivePackage = null;
         settings.view_method = "general";
       };
-      web-devicons.enable = true;
       which-key.enable = true;
     };
   };
