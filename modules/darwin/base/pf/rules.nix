@@ -7,7 +7,8 @@ let
   runtimeAnchorName = "com.apple/${anchorName}";
 
   passRules = lib.concatStringsSep "\n" (
-    lib.optional cfg."screen-sharing".enable ''
+    [ "pass in quick on lo0" ]
+    ++ lib.optional cfg."screen-sharing".enable ''
       # Standard Screen Sharing: require the Tailscale interface and source range.
       pass in quick on $tailscale_if inet proto tcp from $tailscale_v4 to any port 5900 keep state
       pass in quick on $tailscale_if inet6 proto tcp from $tailscale_v6 to any port 5900 keep state
@@ -26,13 +27,13 @@ let
 
   blockRules = lib.concatStringsSep "\n" (
     lib.optional cfg."screen-sharing".enable ''
-      block drop in quick proto tcp from any to any port 5900
+      block drop in quick proto tcp from any to (self) port 5900
     ''
     ++ lib.optional (cfg."screen-sharing".enable && cfg."screen-sharing".high-performance) ''
-      block drop in quick proto udp from any to any port 5900:5902
+      block drop in quick proto udp from any to (self) port 5900:5902
     ''
     ++ lib.optional cfg.ssh.enable ''
-      block drop in quick proto tcp from any to any port 22
+      block drop in quick proto tcp from any to (self) port 22
     ''
   );
 
@@ -64,6 +65,7 @@ in
 
     # Safe boot-time default. The launchd job replaces this anchor only after
     # it discovers an interface with a real Tailscale address.
+    pass in quick on lo0
     ${blockRules}
   '';
 

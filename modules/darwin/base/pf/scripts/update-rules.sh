@@ -101,7 +101,7 @@ fi
   if "$tailscale_ready"; then
     /bin/cat "$pass_rules_file"
   else
-    /usr/bin/printf '%s\n' '# Tailscale is not ready; install deny-only rules and retry.'
+    /usr/bin/printf '%s\n' '# Tailscale is not ready; install deny-only rules and retry.' 'pass in quick on lo0'
   fi
 
   /bin/cat "$block_rules_file"
