@@ -377,13 +377,13 @@
     {
       mode = "n";
       key = "[d";
-      action.__raw = "function() vim.diagnostic.goto_prev({ float = true }) end";
+      action.__raw = "function() vim.diagnostic.jump({ count = -1, float = true }) end";
       options.desc = "Previous diagnostic";
     }
     {
       mode = "n";
       key = "]d";
-      action.__raw = "function() vim.diagnostic.goto_next({ float = true }) end";
+      action.__raw = "function() vim.diagnostic.jump({ count = 1, float = true }) end";
       options.desc = "Next diagnostic";
     }
     {
