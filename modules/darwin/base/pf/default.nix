@@ -23,21 +23,26 @@ let
   blockRulesFile = pkgs.writeText "pf-tailscale-block-rules" rules.blockRules;
   defaultPfConfFile = pkgs.writeText "pf.conf" rules.applePfConf;
 
+  scriptDirectory = "/Library/Scripts/nix-darwin";
+  ruleDirectory = "/Library/Application Support/nix-darwin/pf-tailscale";
+  managedPfConfFile = pkgs.writeText "pf-tailscale.conf" rules.pfConf;
+  denyRulesFile = pkgs.writeText "pf-tailscale-deny-rules" rules.denyOnlyRules;
+
   loadBootArguments = [
-    "${loadBootRules}"
+    "${scriptDirectory}/pf-tailscale-bootstrap"
     enableTokenFile
     activationLockFile
   ];
 
   updateArguments = [
-    "${updateRules}"
+    "${scriptDirectory}/pf-tailscale-update"
     rules.runtimeAnchorName
     rules.tailscaleIPv4
     rules.tailscaleIPv6
-    "${passRulesFile}"
-    "${blockRulesFile}"
+    "${ruleDirectory}/pass-rules"
+    "${ruleDirectory}/block-rules"
     activationLockFile
-    "${loadBootRules}"
+    "${scriptDirectory}/pf-tailscale-bootstrap"
     enableTokenFile
   ];
 
@@ -71,11 +76,6 @@ in
       system.activationScripts.postActivation.text =
         if anyRulesEnabled then
           ''
-            ${lib.escapeShellArgs [
-              "${prepareState}"
-              managedStateFile
-              rules.anchorName
-            ]}
             ${lib.escapeShellArgs loadBootArguments}
 
             if ${lib.escapeShellArgs updateArguments}; then
@@ -98,17 +98,27 @@ in
     }
 
     (lib.mkIf anyRulesEnabled {
-      environment.etc."pf.conf" = {
-        text = rules.pfConf;
-        # Allow activation to replace files this module did not link itself:
-        # Apple's stock pf.conf, which macOS updates restore, and the default
-        # file the cleanup path writes when every PF option is disabled.
-        knownSha256Hashes = [
-          "6fb5b260918922ca5ca4dfb296967d8edb9c12f2c043f26b64590758441d682d"
-          (builtins.hashString "sha256" rules.applePfConf)
-        ];
-      };
-      environment.etc."pf.anchors/${rules.anchorName}".text = rules.denyOnlyRules;
+      system.activationScripts.launchd.text = lib.mkBefore ''
+        /usr/bin/install -d -o root -g wheel -m 0755 ${
+          lib.escapeShellArgs [
+            scriptDirectory
+            ruleDirectory
+          ]
+        }
+        /usr/bin/install -o root -g wheel -m 0755 ${loadBootRules} ${scriptDirectory}/pf-tailscale-bootstrap
+        /usr/bin/install -o root -g wheel -m 0755 ${updateRules} ${scriptDirectory}/pf-tailscale-update
+        /usr/bin/install -o root -g wheel -m 0644 ${passRulesFile} ${lib.escapeShellArg "${ruleDirectory}/pass-rules"}
+        /usr/bin/install -o root -g wheel -m 0644 ${blockRulesFile} ${lib.escapeShellArg "${ruleDirectory}/block-rules"}
+        ${lib.escapeShellArgs [
+          "${prepareState}"
+          managedStateFile
+          rules.anchorName
+          "${managedPfConfFile}"
+          "${denyRulesFile}"
+          "${defaultPfConfFile}"
+          ruleDirectory
+        ]}
+      '';
       environment.etc."newsyslog.d/pf-tailscale.conf".text = ''
         # logfilename                 owner:group  mode  count  size  when  flags
         /var/log/pf-tailscale.log     root:wheel   640   5      1024  *     NJ

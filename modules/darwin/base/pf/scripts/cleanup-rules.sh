@@ -41,12 +41,14 @@ pf_conf_backup=/etc/pf.conf.before-nix-darwin
 
 # nix-darwin preserves the file that existed before it managed /etc/pf.conf.
 # Copy first so a failed validation remains retryable without losing that file.
+/bin/rm -f /etc/pf.conf
 if [ -e "$pf_conf_backup" ]; then
   /bin/cp -p "$pf_conf_backup" /etc/pf.conf
 else
   /usr/bin/install -o root -g wheel -m 0644 "$default_pf_conf" /etc/pf.conf
 fi
 
+/bin/rm -f "$anchor_path"
 if [ -e "$anchor_backup" ]; then
   /bin/mv -f "$anchor_backup" "$anchor_path"
 fi
@@ -70,4 +72,6 @@ fi
 /bin/rm -f "$pf_conf_backup"
 /usr/bin/find /var/log -maxdepth 1 -type f \
   \( -name 'pf-tailscale.log' -o -name 'pf-tailscale.log.[0-9]*' \) -delete
+/bin/rm -f /Library/Scripts/nix-darwin/pf-tailscale-*
+/bin/rm -rf "/Library/Application Support/nix-darwin/pf-tailscale"
 /bin/rm -f "$state_file"
