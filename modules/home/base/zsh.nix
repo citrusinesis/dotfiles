@@ -69,25 +69,29 @@ in
       share = true;
     };
 
-    initContent = lib.mkOrder 550 ''
-      if [[ -o login && -o interactive && -t 1 && -z ''${SSH_CONNECTION:-} && -z ''${CI:-} ]]; then
-        ${pkgs.fastfetch}/bin/fastfetch
-      fi
+    initContent = lib.mkMerge [
+      (lib.mkOrder 550 ''
+        if [[ -o login && -o interactive && -t 1 && -z ''${SSH_CONNECTION:-} && -z ''${CI:-} ]]; then
+          ${pkgs.fastfetch}/bin/fastfetch
+        fi
 
-      bindkey "^[[1;5C" forward-word
-      bindkey "^[[1;5D" backward-word
+        bindkey "^[[1;5C" forward-word
+        bindkey "^[[1;5D" backward-word
 
-      ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
-        # GUI apps can still find Homebrew, but Nix-provided tools win.
-        path=("''${(@)path:#/opt/homebrew/bin}")
-        path=("''${(@)path:#/opt/homebrew/sbin}")
-        path+=(/opt/homebrew/bin /opt/homebrew/sbin)
-      ''}
-
-      if [ -f ~/.zshrc.local ]; then
-        source ~/.zshrc.local
-      fi
-    '';
+        ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
+          # GUI apps can still find Homebrew, but Nix-provided tools win.
+          path=("''${(@)path:#/opt/homebrew/bin}")
+          path=("''${(@)path:#/opt/homebrew/sbin}")
+          path+=(/opt/homebrew/bin /opt/homebrew/sbin)
+        ''}
+      '')
+      # Past every mkAfter so local overrides win over all Nix-generated init.
+      (lib.mkOrder 2000 ''
+        if [ -f ~/.zshrc.local ]; then
+          source ~/.zshrc.local
+        fi
+      '')
+    ];
 
     plugins = [
       {
