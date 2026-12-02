@@ -29,14 +29,15 @@ For each item, write down:
 
 ## 3. Choose the right durability layer
 
-Pick the **lowest-friction durable layer** that addresses the class:
+Pick the **lowest-friction durable layer** that addresses the class.
+Everything under `~/.claude/` (commands, rules, `settings.json`) is a read-only Home Manager symlink: edit the dotfiles source instead, then apply it with `nh`.
 
 | Layer | When to use |
 |---|---|
-| Edit a slash command in `~/.claude/commands/*.md` | The behavior belongs inside an existing command's workflow (e.g. `/commit`, `/make-pr`). Add a single line that loads in-context every invocation. |
-| Add a new slash command in `~/.claude/commands/*.md` | A multi-step workflow recurs and is worth invoking by name. Keep it short — only the steps that aren't obvious. |
-| Edit `~/.claude/rules/*.md` (or add a new one) | The rule applies broadly across all work, not tied to a specific command. |
-| Add a hook in `settings.json` | The behavior must be enforced by the harness (e.g. blocking a tool call, running on Stop). Use the `update-config` skill. |
+| Edit a slash command in `~/.config/dotfiles/modules/home/base/agents/claude-code/commands/*.md` | The behavior belongs inside an existing command's workflow (e.g. `/commit`, `/make-pr`). Add a single line that loads in-context every invocation. |
+| Add a new slash command in `~/.config/dotfiles/modules/home/base/agents/claude-code/commands/*.md` | A multi-step workflow recurs and is worth invoking by name. Keep it short — only the steps that aren't obvious. |
+| Edit `~/.config/dotfiles/modules/home/base/agents/rules/*.md` (shared across agents) or `claude-code/rules/*.md` (Claude-only), or add a new one | The rule applies broadly across all work, not tied to a specific command. |
+| Add a hook or setting in `~/.config/dotfiles/modules/home/base/agents/claude-code/default.nix` (`programs.claude-code.settings`) | The behavior must be enforced by the harness (e.g. blocking a tool call, running on Stop). Use the `update-config` skill for the schema, but write it into the Nix source. |
 | Save a memory under `memory/` | **Last resort.** Only for project-specific or behavioral nuance the above layers can't capture. |
 
 Rules of thumb:
