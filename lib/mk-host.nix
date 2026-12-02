@@ -56,7 +56,6 @@ let
     }
     // lib.optionalAttrs darwin {
       system.primaryUser = user;
-      homebrew.caskArgs.appdir = "/Applications";
     };
   };
 in

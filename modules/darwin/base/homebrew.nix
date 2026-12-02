@@ -9,6 +9,8 @@
       cleanup = "zap";
     };
 
+    caskArgs.appdir = "/Applications";
+
     brews = [
       "mas"
       "mole"
