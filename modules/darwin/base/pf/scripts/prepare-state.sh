@@ -9,6 +9,7 @@ managed_pf_conf=$3
 deny_rules=$4
 default_pf_conf=$5
 rule_directory=$6
+reload_marker=$7
 state_candidate=
 
 if ! /usr/bin/printf '%s\n' "$current_anchor" | /usr/bin/grep -Eq '^[A-Za-z0-9_.-]+$'; then
@@ -76,6 +77,10 @@ if [ -e "$anchor_path" ] && ! /usr/bin/cmp -s "$anchor_path" "$deny_rules" \
     exit 1
   fi
   /bin/cp -p "$anchor_path" "$anchor_path.before-nix-darwin"
+fi
+
+if ! /usr/bin/cmp -s /etc/pf.conf "$managed_pf_conf"; then
+  /usr/bin/touch "$reload_marker"
 fi
 
 # Remove store links first so install always creates real boot-accessible files.

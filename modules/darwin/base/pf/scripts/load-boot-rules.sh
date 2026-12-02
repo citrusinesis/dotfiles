@@ -5,6 +5,7 @@ umask 077
 
 token_file=$1
 lock_file=$2
+reload_marker=${3:-/var/run/pf-tailscale.reload-main}
 lock_attempts=0
 token_candidate=
 
@@ -26,10 +27,13 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
 
-# Validate before changing the active ruleset. Loading the main ruleset here
-# also makes this job independent of launchd ordering with com.apple.pfctl.
-/sbin/pfctl -q -nf /etc/pf.conf
-/sbin/pfctl -q -f /etc/pf.conf
+# Reloading the main ruleset can flush dynamic system anchors such as vmnet NAT.
+if [ -e "$reload_marker" ] \
+  || ! /sbin/pfctl -s info | /usr/bin/grep -q '^Status: Enabled'; then
+  /sbin/pfctl -q -nf /etc/pf.conf
+  /sbin/pfctl -q -f /etc/pf.conf
+  /bin/rm -f "$reload_marker" /var/run/pf-tailscale.last-anchor
+fi
 
 if [ ! -f "$token_file" ] \
   || ! /usr/bin/grep -Eq '^[0-9]+$' "$token_file" \

@@ -11,6 +11,7 @@ block_rules_file=$5
 lock_file=$6
 bootstrap_script=$7
 token_file=$8
+last_anchor=/var/run/pf-tailscale.last-anchor
 lock_attempts=0
 
 load_anchor() {
@@ -75,14 +76,13 @@ tailscale_if=$(
     $1 == "inet" {
       split($2, octets, ".")
       if (interface ~ /^utun[0-9]+$/ && octets[1] == 100 && octets[2] >= 64 && octets[2] <= 127) {
-        print interface
-        exit
+        if (fallback == "") fallback = interface
       }
     }
     $1 == "inet6" && interface ~ /^utun[0-9]+$/ && tolower($2) ~ /^fd7a:115c:a1e0:/ {
-      print interface
-      exit
+      if (preferred == "") preferred = interface
     }
+    END { if (preferred != "") print preferred; else if (fallback != "") print fallback }
   '
 )
 
@@ -109,7 +109,19 @@ fi
 
 # The existing com.apple/* hook evaluates this direct child anchor. Loading
 # filter rules only avoids both the main ruleset and unsupported ALTQ.
-load_anchor "$anchor_candidate"
+anchor_unchanged=false
+if /usr/bin/cmp -s "$anchor_candidate" "$last_anchor" \
+  && /sbin/pfctl -s info | /usr/bin/grep -q '^Status: Enabled'; then
+  loaded_rules=$(/sbin/pfctl -a "$runtime_anchor" -sr)
+  if [ -n "$loaded_rules" ]; then
+    anchor_unchanged=true
+  fi
+fi
+
+if ! "$anchor_unchanged"; then
+  load_anchor "$anchor_candidate"
+  /bin/cp "$anchor_candidate" "$last_anchor"
+fi
 
 if ! "$tailscale_ready"; then
   exit 75

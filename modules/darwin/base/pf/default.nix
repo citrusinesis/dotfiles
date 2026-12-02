@@ -13,6 +13,7 @@ let
   managedStateFile = "/var/db/pf-tailscale.anchor";
   enableTokenFile = "/var/run/pf-tailscale.enable-token";
   activationLockFile = "/var/run/pf-tailscale.lock";
+  reloadMarker = "/var/run/pf-tailscale.reload-main";
 
   loadBootRules = pkgs.writeScript "load-boot-rules" (builtins.readFile ./scripts/load-boot-rules.sh);
   updateRules = pkgs.writeScript "update-rules" (builtins.readFile ./scripts/update-rules.sh);
@@ -32,6 +33,7 @@ let
     "${scriptDirectory}/pf-tailscale-bootstrap"
     enableTokenFile
     activationLockFile
+    reloadMarker
   ];
 
   updateArguments = [
@@ -117,6 +119,7 @@ in
           "${denyRulesFile}"
           "${defaultPfConfFile}"
           ruleDirectory
+          reloadMarker
         ]}
       '';
       environment.etc."newsyslog.d/pf-tailscale.conf".text = ''

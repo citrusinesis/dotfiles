@@ -74,4 +74,5 @@ fi
   \( -name 'pf-tailscale.log' -o -name 'pf-tailscale.log.[0-9]*' \) -delete
 /bin/rm -f /Library/Scripts/nix-darwin/pf-tailscale-*
 /bin/rm -rf "/Library/Application Support/nix-darwin/pf-tailscale"
+/bin/rm -f /var/run/pf-tailscale.last-anchor /var/run/pf-tailscale.reload-main
 /bin/rm -f "$state_file"
