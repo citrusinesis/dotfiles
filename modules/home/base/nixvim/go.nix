@@ -3,7 +3,6 @@
 {
   programs.nixvim = {
     files."after/ftplugin/go.lua" = {
-      version.enableNixpkgsReleaseCheck = false;
       localOpts = {
         tabstop = 4;
         shiftwidth = 4;
@@ -13,7 +12,6 @@
     };
 
     files."after/ftplugin/gomod.lua" = {
-      version.enableNixpkgsReleaseCheck = false;
       localOpts = {
         tabstop = 4;
         shiftwidth = 4;
@@ -23,7 +21,6 @@
     };
 
     files."after/ftplugin/gowork.lua" = {
-      version.enableNixpkgsReleaseCheck = false;
       localOpts = {
         tabstop = 4;
         shiftwidth = 4;

@@ -28,6 +28,6 @@ in
 
   environment.systemPackages = [
     hostNvidiaDriver.bin
-    pkgs.nvtopPackages.nvidia
+    pkgs.nvtop
   ];
 }

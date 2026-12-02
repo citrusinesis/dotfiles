@@ -6,7 +6,6 @@
     defaultEditor = true;
     nixpkgs.useGlobalPackages = true;
 
-    version.enableNixpkgsReleaseCheck = false;
     impureRtp = false;
     wrapRc = true;
 
