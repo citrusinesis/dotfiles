@@ -188,7 +188,8 @@ in
       "ruff.fixAll" = true;
       "ruff.lint.run" = "onSave";
       "ruff.importStrategy" = "fromEnvironment";
-
+    }
+    // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
       "dev.containers.experimentalAppleContainerSupport" = true;
     };
 
