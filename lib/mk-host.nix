@@ -3,7 +3,7 @@
   name,
   system,
   user,
-  stateVersion,
+  homeStateVersion,
 }:
 let
   darwin = lib.hasSuffix "-darwin" system;
@@ -21,7 +21,8 @@ let
     {
       home = {
         username = user;
-        inherit homeDirectory stateVersion;
+        inherit homeDirectory;
+        stateVersion = homeStateVersion;
       };
     }
   ];

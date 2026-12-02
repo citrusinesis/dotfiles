@@ -8,22 +8,22 @@ let
     blender = {
       system = "x86_64-linux";
       user = "citrus";
-      stateVersion = "26.11";
+      homeStateVersion = "26.11";
     };
     juicer = {
       system = "aarch64-darwin";
       user = "citrus";
-      stateVersion = "25.11";
+      homeStateVersion = "25.11";
     };
     mixer = {
       system = "aarch64-darwin";
       user = "citrus";
-      stateVersion = "25.11";
+      homeStateVersion = "25.11";
     };
     ws-jh-song = {
       system = "x86_64-linux";
       user = "jh-song";
-      stateVersion = "25.11";
+      homeStateVersion = "25.11";
     };
   };
 
