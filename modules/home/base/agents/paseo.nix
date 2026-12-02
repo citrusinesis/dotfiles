@@ -12,6 +12,7 @@ let
   servicePath = lib.concatStringsSep ":" (
     lib.optionals isLinux [ "/run/wrappers/bin" ]
     ++ [
+      "${config.home.homeDirectory}/.local/bin"
       "${config.home.profileDirectory}/bin"
       "/run/current-system/sw/bin"
       "/nix/var/nix/profiles/default/bin"
