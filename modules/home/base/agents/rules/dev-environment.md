@@ -57,7 +57,7 @@ Minimal skeleton (extend per project; add cross targets and linker env only when
             fenix.stable.clippy
             fenix.complete.rustfmt # nightly: unlocks wrap_comments and friends
             fenix.stable.rust-src
-            fenix.rust-analyzer
+            fenix.stable.rust-analyzer # prebuilt component; top-level fenix.rust-analyzer builds from source
           ];
         in {
           devShells.default = pkgs.mkShell {
