@@ -17,9 +17,9 @@
     ../../modules/home/noctalia
   ];
 
-  # Shared shell initialization already runs fastfetch for login shells.
+  # Shared shell initialization already runs fastfetch for login shells; skip tmux panes, subshells, and editor terminals.
   programs.zsh.initContent = lib.mkAfter ''
-    if [[ -o interactive && ! -o login && -t 1 && -z ''${SSH_CONNECTION:-} && -z ''${CI:-} ]]; then
+    if [[ -o interactive && ! -o login && -t 1 && -z ''${SSH_CONNECTION:-} && -z ''${CI:-} && -z ''${TMUX:-} && -z ''${ZED_TERM:-} && -z ''${VSCODE_INJECTION:-} ]] && (( SHLVL == 1 )); then
       ${pkgs.fastfetch}/bin/fastfetch
     fi
   '';
