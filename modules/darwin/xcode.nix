@@ -24,7 +24,8 @@ in
     DVTTextHighlightCurrentLine = true;
   };
 
-  system.activationScripts.preActivation.text = ''
+  # Xcode setup needs Homebrew installation and the earlier activation hooks to finish.
+  system.activationScripts.postActivation.text = lib.mkOrder 1800 ''
     if [ -d ${developerDir} ]; then
       if [ "$(/usr/bin/xcode-select -p 2>/dev/null)" != ${developerDir} ]; then
         echo "Selecting Xcode as the active developer directory..."
@@ -38,18 +39,16 @@ in
         echo "Installing Xcode first-launch components..."
         ${xcodebuild} -runFirstLaunch || exit 1
       fi
+      if ! ios_runtimes=$(${asUser} env ${simctl} runtime list -j); then
+        echo "warning: could not list simulator runtimes; skipping iOS simulator download and continuing activation" >&2
+      elif ! printf '%s' "$ios_runtimes" | ${lib.getExe pkgs.jq} -e 'any(.[]; .platformIdentifier == "com.apple.platform.iphonesimulator")' >/dev/null; then
+        echo "Downloading the iOS simulator platform..."
+        if ! ${asUser} env ${xcodebuild} -downloadPlatform iOS; then
+          echo "warning: iOS simulator download failed; continuing activation (retry when online with: xcodebuild -downloadPlatform iOS)" >&2
+        fi
+      fi
     else
       echo "warning: ${developerDir} is missing; skipping Xcode setup" >&2
-    fi
-  '';
-
-  system.activationScripts.postActivation.text = ''
-    if [ -d ${developerDir} ]; then
-      ios_runtimes=$(${asUser} env ${simctl} runtime list -j) || exit 1
-      if ! printf '%s' "$ios_runtimes" | ${lib.getExe pkgs.jq} -e 'any(.[]; .platformIdentifier == "com.apple.platform.iphonesimulator")' >/dev/null; then
-        echo "Downloading the iOS simulator platform..."
-        ${asUser} env ${xcodebuild} -downloadPlatform iOS || exit 1
-      fi
     fi
   '';
 }
