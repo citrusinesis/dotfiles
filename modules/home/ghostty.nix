@@ -17,6 +17,8 @@ in
   ];
   home.file.".terminfo" = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     source = "${pkgs.ghostty-bin.terminfo}/share/terminfo";
+    # Link entries individually so ~/.terminfo stays writable for other tools' terminfo entries.
+    recursive = true;
   };
 
   xdg.configFile."ghostty/config" = {
