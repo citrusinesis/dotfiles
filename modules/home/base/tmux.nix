@@ -4,6 +4,7 @@
   programs.tmux = {
     enable = true;
     mouse = true;
+    focusEvents = true;
     terminal = "tmux-256color";
     escapeTime = 0;
     historyLimit = 10000;
@@ -26,7 +27,6 @@
 
       set -g renumber-windows on
       set -g set-clipboard on
-      set -g focus-events on
 
       bind | split-window -h
       bind _ split-window -v
