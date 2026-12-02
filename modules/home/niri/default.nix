@@ -57,7 +57,7 @@ let
     }
 
     window-rule {
-        match app-id="^dev.noctalia.Noctalia$"
+        match app-id="^dev[.]noctalia[.]Noctalia$"
         open-floating true
     }
 
