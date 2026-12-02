@@ -22,7 +22,7 @@
       }
     ];
 
-    # mkOrder 550: after fzf-tab plugin loaded
+    # mkOrder 550: declare zstyles before compinit runs and fzf-tab is sourced.
     initContent = lib.mkOrder 550 ''
       zstyle ':completion:*:descriptions' format '[%d]'
       zstyle ':completion:*' list-colors ''${(s.:.)LS_COLORS}
