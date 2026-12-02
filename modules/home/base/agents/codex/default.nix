@@ -5,7 +5,6 @@
     enable = true;
     package = pkgs.llm-agents.codex;
     settings = {
-      model = "gpt-6.1-sol";
       model_reasoning_effort = "medium";
       service_tier = "default";
       approval_policy = "never";

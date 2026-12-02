@@ -4,14 +4,15 @@
   pkgs,
   ...
 }:
+let
+  sharedSkills = import ../skills { inherit lib; };
+in
 {
   programs.claude-code = {
     enable = true;
     package = pkgs.llm-agents.claude-code;
     configDir = "${config.home.homeDirectory}/.claude";
     settings = {
-      model = "opus";
-      modelSettings.claude-opus-5-5.effortLevel = "medium";
       tui = "fullscreen";
       enabledPlugins = {
         "gopls-lsp@claude-plugins-official" = true;
@@ -33,6 +34,7 @@
       ];
     };
     commandsDir = ./commands;
+    skills = sharedSkills;
 
     mcpServers = {
       context7 = {

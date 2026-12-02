@@ -1,7 +1,7 @@
 ---
-allowed-tools: Bash(git status), Bash(git diff), Bash(git log), Bash(git add), Bash(git commit), Bash(git branch), Read
-description: Prepare and commit changes to GitHub
-argument-hint: [commit message (optional)]
+name: commit
+description: Run quality checks, stage relevant files, and create a GPG-signed conventional commit after user confirmation. Use when the user asks to prepare or create a commit or invokes /commit.
+argument-hint: "[commit message (optional)]"
 ---
 
 # Git Commit
@@ -15,7 +15,7 @@ Execute the steps below in order.
 - Otherwise, check for project files and run the standard quality tools:
   - Go: `go fmt ./...`, `golangci-lint run --fix`, `go test ./...`
   - Nix: `nixfmt` on the changed `.nix` files
-  - Rust: 
+  - Rust:
     - `cargo fmt`
     - `cargo clippy --all-targets --fix --allow-dirty` (Must pass `--all-targets` for test-module lints)
     - `cargo test` or `cargo nextest` (Run unit/integration tests if applicable)
@@ -27,13 +27,13 @@ Execute the steps below in order.
   - If the project includes a documentation suite or automated tests, ensuring they pass/build is part of the "Quality Control" phase.
   - For `feat` or `fix` commits, always verify that documentation builds correctly if changes affect the public API.
 - WIP Logic:
-  - If `$ARGUMENTS` starts with `wip`, you are permitted to skip linting, formatting, testing, and doc-checks for speed.
+  - If the user's commit hint starts with `wip`, you are permitted to skip linting, formatting, testing, and doc-checks for speed.
   - For all other types (`feat`, `fix`, etc.), these checks are MANDATORY.
 - Do NOT bypass pre-commit hooks (using `--no-verify`) for standard commits, if configured. Bypassing is only allowed for `wip` commits if the user explicitly confirms the need for a quick save despite failures.
 
 ## 2. Inspect current state
 
-```
+```bash
 git status
 git diff
 git log --oneline -5
@@ -60,13 +60,13 @@ Leave files that need no changes untouched. Include any updated files in staging
 - Write in **English**.
 - Conventional Commits format: `<type>(<scope>): <subject>` (lowercase)
   - Allowed types: `feat`, `fix`, `refactor`, `chore`, `test`, `docs`, `style`, `perf`, `wip`, `etc`
-  - `<scope>` is the category to which the changes apply; it should be written as a single lowercase English word and can be omitted (e.g. api, cli, ci, docs)
-  - If there are changes that break backward compatibility, highlight them by adding an exclamation mark (!) before the clone, as in `feat(api)!: <subject>`
+  - `<scope>` is the category to which the changes apply; it should be written as a single lowercase English word and can be omitted (e.g. `api`, `cli`, `ci`, `docs`)
+  - If there are changes that break backward compatibility, highlight them by adding an exclamation mark (`!`) before the colon, as in `feat(api)!: <subject>`
 - Keep the subject under 50 characters, imperative mood (e.g. "add", "fix", "update" — not "added", "fixed").
 - Add a body after a blank line if more detail is needed.
-- Body lines (and bullet items) must obey `~/.claude/rules/line-breaks.md`: never break mid-sentence for visual width — break only at end of sentence or end of paragraph. Long lines are correct; soft-wrapped paragraphs are wrong.
-- Use `$ARGUMENTS` as a hint for the commit message if provided.
-- Don't mention about 'co-author claude'
+- Body lines (and bullet items) must obey the Line Breaks rule: never break mid-sentence for visual width — break only at end of sentence or end of paragraph. Long lines are correct; soft-wrapped paragraphs are wrong.
+- Use any message hint provided by the user.
+- Do not add any AI co-author trailer (`Co-Authored-By`).
 
 ## 6. Stage files
 
@@ -76,4 +76,4 @@ Leave files that need no changes untouched. Include any updated files in staging
 
 - Show the final commit message to the user and get confirmation.
   - Confirmation is MANDATORY. Wait for approval regardless of the running mode, previous context, etc.
-- After approval, commit it using a HEREDOC for the message.
+- After approval, commit with `git -c gpg.program=gpg-nopinentry commit` using a HEREDOC for the message, following the Git signing rule.

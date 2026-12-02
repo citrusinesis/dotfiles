@@ -1,18 +1,18 @@
 ---
-description: Create a spec document for a goal
-argument-hint: <goal or description>
-allowed-tools: Bash, Read, Write, Glob, Grep
+name: spec
+description: Create an executable spec document for a goal that the implement skill can execute. Use when planning a feature, refactor, or multi-step task before coding.
+argument-hint: "<goal or description>"
 ---
 
 # Spec
 
-Create a spec document that `/implement` can execute.
+Create a spec document that the `implement` skill can execute.
 
 ## Workflow
 
 ### 1. Understand the goal
 
-Read `$ARGUMENTS` as the goal. If it references a file, read it.
+Read the user's goal or referenced file.
 
 Explore the codebase briefly — understand the structure, existing tests, and relevant files.
 
@@ -50,7 +50,7 @@ Tell the user to review and edit it, then run `/implement <path>` when ready.
 
 ## Notes
 
-- Keep task descriptions concrete and unambiguous
-- Files field is a starting hint, not a hard restriction
-- Rules should only be things not already obvious from the codebase
-- Don't start implementing — this command only produces the plan
+- Keep task descriptions concrete and unambiguous.
+- The `Files` field is a starting hint, not a hard restriction.
+- Keep `Rules` to project constraints that are not already obvious from the codebase.
+- Do not start implementing — this skill only produces the plan.

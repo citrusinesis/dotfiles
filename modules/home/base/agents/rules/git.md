@@ -13,6 +13,8 @@ IMPORTANT: Never push on your own initiative. A push is allowed only:
 
 No command or workflow may push automatically — `/implement` commits but never pushes. Outside these two cases, never run `git push` — no exception.
 
+Never add `Co-Authored-By` trailers to commit messages.
+
 ## Signing
 
 Commits are GPG-signed, and a pinentry prompt takes over the terminal and breaks the agent's TUI.

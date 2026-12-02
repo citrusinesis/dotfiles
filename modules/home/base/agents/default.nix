@@ -2,13 +2,13 @@
 
 {
   imports = [
+    ./antigravity
     ./claude-code
     ./codex
     ./paseo.nix
   ];
 
   home.packages = with pkgs.llm-agents; [
-    antigravity-cli
     pi
   ];
 
