@@ -12,7 +12,7 @@
     ./input.nix
   ];
 
-  pf = {
+  dotfiles.pf = {
     screen-sharing = {
       enable = true;
       high-performance = true;

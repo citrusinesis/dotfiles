@@ -6,7 +6,7 @@
 }:
 
 let
-  cfg = config.pf;
+  cfg = config.dotfiles.pf;
   anyRulesEnabled = cfg."screen-sharing".enable || cfg.ssh.enable;
   rules = import ./rules.nix { inherit cfg lib; };
 
@@ -57,7 +57,7 @@ let
   ];
 in
 {
-  options.pf = {
+  options.dotfiles.pf = {
     screen-sharing = {
       enable = lib.mkEnableOption "restrict Screen Sharing to the Tailscale interface";
 
