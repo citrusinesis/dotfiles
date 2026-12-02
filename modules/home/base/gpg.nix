@@ -27,9 +27,11 @@
     enableZshIntegration = true;
     defaultCacheTtl = 28800;
     maxCacheTtl = 86400;
-    pinentry.package =
+    # Desktop modules override this with a graphical pinentry so GUI apps can sign.
+    pinentry.package = lib.mkDefault (
       # Native authentication helper: the explicit exception to cask-owned GUI apps.
-      if pkgs.stdenv.hostPlatform.isDarwin then pkgs.pinentry_mac else pkgs.pinentry-curses;
+      if pkgs.stdenv.hostPlatform.isDarwin then pkgs.pinentry_mac else pkgs.pinentry-curses
+    );
   };
 
   # GnuPG starts its agent on demand using ~/.gnupg/S.gpg-agent. The Darwin

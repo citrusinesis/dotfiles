@@ -85,6 +85,9 @@ in
     };
   };
 
+  # GUI editors sign commits without a terminal, so curses pinentry cannot prompt there; pinentry-qt falls back to curses on TTY/SSH.
+  config.services.gpg-agent.pinentry.package = pkgs.pinentry-qt;
+
   config.xdg.configFile."niri/config.kdl".source =
     pkgs.runCommand "niri-config.kdl" { nativeBuildInputs = [ pkgs.niri ]; }
       ''
