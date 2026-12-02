@@ -3,6 +3,8 @@ let
   withTypos = servers: servers ++ [ "typos" ];
   # Derive a user-private, per-instance chooser path using Helix's PID ($PPID) without braces that could break %sh{...}.
   yaziChooserInit = ''dir="$XDG_RUNTIME_DIR"; [ -n "$dir" ] || dir="$TMPDIR"; [ -n "$dir" ] || dir=/tmp; chooser="$dir/helix-yazi-chooser-$PPID"'';
+  # Unnamed buffers expand %{buffer_name} to "[scratch]", which is not a real path.
+  yaziStartInit = ''start="%{buffer_name}"; case "$start" in "" | "[scratch]") start=. ;; esac'';
   restoreTerminal = [
     '':insert-output printf "\x1b[?1049h\x1b[?2004h" > /dev/tty''
     ":redraw"
@@ -41,12 +43,15 @@ in
           "collapse_selection"
           "keep_primary_selection"
         ];
+        # Unlike C-g, this runs on the active buffer because `:new` would turn %{buffer_name} into "[scratch]" before yazi sees it.
+        # yazi draws on /dev/tty, so discarding stdout keeps :insert-output from writing into the buffer.
+        # On cancel from an unnamed buffer nothing is printed, so :open fails with an argument error instead of creating a "[scratch]" file.
         C-y = [
-          '':insert-output ${yaziChooserInit}; rm -f "$chooser"; yazi "%{buffer_name}" --chooser-file="$chooser"''
+          '':insert-output ${yaziChooserInit}; ${yaziStartInit}; rm -f "$chooser"; yazi "$start" --chooser-file="$chooser" >/dev/null''
         ]
         ++ restoreTerminal
         ++ [
-          '':open %sh{${yaziChooserInit}; if [ -s "$chooser" ]; then cat "$chooser"; else printf '%s\n' "%{buffer_name}"; fi; rm -f "$chooser"}''
+          '':open %sh{${yaziChooserInit}; ${yaziStartInit}; if [ -s "$chooser" ]; then cat "$chooser"; elif [ "$start" != . ]; then printf '%s\n' "$start"; fi; rm -f "$chooser"}''
         ];
         C-g = [
           ":write-all"
