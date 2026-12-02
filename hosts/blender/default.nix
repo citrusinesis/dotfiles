@@ -1,7 +1,6 @@
 {
   config,
   inputs,
-  lib,
   pkgs,
   ...
 }:
@@ -49,7 +48,6 @@
   services.cloudflare-warp.enable = true;
 
   services.openssh.enable = false;
-  networking.firewall.allowedTCPPorts = lib.mkForce [ ];
 
   zramSwap.enable = true;
 

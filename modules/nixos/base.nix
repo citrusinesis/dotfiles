@@ -6,6 +6,8 @@
   security.sudo.enable = true;
   security.sudo.wheelNeedsPassword = true;
 
+  networking.firewall.enable = true;
+
   services.openssh = {
     enable = lib.mkDefault true;
     settings = {

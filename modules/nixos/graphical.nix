@@ -4,7 +4,6 @@
 {
   imports = [
     ./audio.nix
-    ./networking.nix
     ./i18n.nix
   ];
 
