@@ -21,8 +21,18 @@
         dap.adapter = {
           type = "executable";
           name = "lldb";
-          command = "${pkgs.lldb}/bin/lldb-dap";
-        };
+        }
+        // (
+          if pkgs.stdenv.hostPlatform.isDarwin then
+            {
+              command = "/usr/bin/xcrun";
+              args.__raw = ''{ "lldb-dap" }'';
+            }
+          else
+            {
+              command = "${pkgs.lldb}/bin/lldb-dap";
+            }
+        );
         server = {
           on_attach.__raw = ''
             function(_, bufnr)
