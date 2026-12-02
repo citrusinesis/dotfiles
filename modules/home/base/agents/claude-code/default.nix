@@ -26,7 +26,6 @@ in
         pr = "";
       };
     };
-    context = ./CLAUDE.md;
     rulesDir = pkgs.symlinkJoin {
       name = "claude-code-rules";
       paths = [
