@@ -9,6 +9,8 @@ tailscale_v6=$3
 pass_rules_file=$4
 block_rules_file=$5
 lock_file=$6
+bootstrap_script=$7
+token_file=$8
 lock_attempts=0
 
 load_anchor() {
@@ -52,10 +54,13 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
 
-# The bootstrap job owns PF enablement and its reference token. If this updater
-# wins the launchd race, let bootstrap enable the deny-only rules first.
+# Bootstrap takes the same lock, so release it and restart after recovery.
 if ! /sbin/pfctl -s info | /usr/bin/grep -q '^Status: Enabled'; then
-  exit 75
+  /usr/bin/printf '%s\n' 'PF is disabled; bootstrapping deny-only rules and re-enabling PF.' >&2
+  /bin/rm -f "$lock_file"
+  trap - EXIT HUP INT TERM
+  "$bootstrap_script" "$token_file" "$lock_file"
+  exec "$0" "$@"
 fi
 
 temporary_dir=$(/usr/bin/mktemp -d /var/run/tailscale-pf.XXXXXX)

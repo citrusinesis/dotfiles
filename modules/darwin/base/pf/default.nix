@@ -37,6 +37,8 @@ let
     "${passRulesFile}"
     "${blockRulesFile}"
     activationLockFile
+    "${loadBootRules}"
+    enableTokenFile
   ];
 
   cleanupArguments = [

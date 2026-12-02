@@ -31,7 +31,9 @@ trap 'exit 1' HUP INT TERM
 /sbin/pfctl -q -nf /etc/pf.conf
 /sbin/pfctl -q -f /etc/pf.conf
 
-if ! /sbin/pfctl -s info | /usr/bin/grep -q '^Status: Enabled'; then
+if [ ! -f "$token_file" ] \
+  || ! /usr/bin/grep -Eq '^[0-9]+$' "$token_file" \
+  || ! /sbin/pfctl -s info | /usr/bin/grep -q '^Status: Enabled'; then
   if ! pfctl_output=$(/sbin/pfctl -E 2>&1); then
     /usr/bin/printf '%s\n' "$pfctl_output" >&2
     exit 1
