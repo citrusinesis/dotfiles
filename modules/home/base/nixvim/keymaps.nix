@@ -632,7 +632,24 @@
     {
       mode = "n";
       key = "<leader>y";
-      action.__raw = ''require("osc52").copy_operator'';
+      action.__raw = ''
+        function()
+          _G.DotfilesOsc52Operator = function(kind)
+            local regtype = ({ char = "v", line = "V", block = "\22" })[kind]
+            -- Read the region directly so copying leaves the yank registers intact.
+            local lines = vim.fn.getregion(vim.fn.getpos("'["), vim.fn.getpos("']"), {
+              type = regtype,
+              exclusive = false,
+            })
+            if regtype == "V" then
+              lines[#lines + 1] = ""
+            end
+            require("vim.ui.clipboard.osc52").copy("+")(lines, regtype)
+          end
+          vim.go.operatorfunc = "v:lua.DotfilesOsc52Operator"
+          return "g@"
+        end
+      '';
       options = {
         desc = "Copy OSC52";
         expr = true;
@@ -650,7 +667,20 @@
     {
       mode = "v";
       key = "<leader>y";
-      action.__raw = ''require("osc52").copy_visual'';
+      action.__raw = ''
+        function()
+          local regtype = vim.fn.mode()
+          local lines = vim.fn.getregion(vim.fn.getpos("v"), vim.fn.getpos("."), {
+            type = regtype,
+          })
+          if regtype == "V" then
+            lines[#lines + 1] = ""
+          end
+          require("vim.ui.clipboard.osc52").copy("+")(lines, regtype)
+          return "<Esc>"
+        end
+      '';
+      options.expr = true;
       options.desc = "Copy OSC52";
     }
   ];

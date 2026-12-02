@@ -1,11 +1,7 @@
-{ pkgs, ... }:
+{ ... }:
 
 {
   programs.nixvim = {
-    extraPlugins = with pkgs.vimPlugins; [
-      nvim-osc52
-    ];
-
     plugins = {
       blink-cmp = {
         enable = true;
