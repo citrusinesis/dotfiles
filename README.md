@@ -14,11 +14,22 @@ On macOS, install [Homebrew](https://brew.sh/):
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 ```
 
-Clone and activate a host from `hosts/` (`os` instead of `darwin` on NixOS):
+Clone the repository:
 
 ```bash
 git clone git@github.com:citrusinesis/dotfiles.git "${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles"
 cd "${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles"
+```
+
+Activate a host from `hosts/` on macOS:
+
+```bash
+nix run --inputs-from . nixpkgs#nh -- darwin switch . -H <host>
+```
+
+Or on NixOS:
+
+```bash
 nix run --inputs-from . nixpkgs#nh -- os switch . -H <host>
 ```
 
