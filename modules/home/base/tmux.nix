@@ -16,13 +16,6 @@
           set -g @resurrect-strategy-nvim 'session'
         '';
       }
-      {
-        plugin = continuum;
-        extraConfig = ''
-          set -g @continuum-restore 'on'
-          set -g @continuum-save-interval '10'
-        '';
-      }
     ];
 
     extraConfig = ''
@@ -61,6 +54,11 @@
       set -g status-interval 5
       run-shell ${pkgs.tmuxPlugins.cpu}/share/tmux-plugins/cpu/cpu.tmux
       run-shell ${pkgs.tmuxPlugins.battery}/share/tmux-plugins/battery/battery.tmux
+
+      # Continuum appends its autosave hook to the final status-right value.
+      set -g @continuum-restore 'on'
+      set -g @continuum-save-interval '10'
+      run-shell ${pkgs.tmuxPlugins.continuum}/share/tmux-plugins/continuum/continuum.tmux
     '';
   };
 }
