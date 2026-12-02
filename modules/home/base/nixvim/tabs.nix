@@ -35,7 +35,10 @@
 
           snacks.explorer()
           if vim.api.nvim_win_is_valid(win) then
-            pcall(vim.api.nvim_set_current_win, win)
+            local ok, err = pcall(vim.api.nvim_set_current_win, win)
+            if not ok then
+              vim.notify(err, vim.log.levels.ERROR)
+            end
           end
         end)
       end
@@ -65,7 +68,10 @@
         end
 
         if current <= vim.fn.tabpagenr("$") then
-          pcall(vim.cmd, "tabnext " .. current)
+          local ok, err = pcall(vim.cmd, "tabnext " .. current)
+          if not ok then
+            vim.notify(err, vim.log.levels.ERROR)
+          end
         end
 
         tabs.ensure_explorer()

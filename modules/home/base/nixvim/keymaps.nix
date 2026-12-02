@@ -284,7 +284,10 @@
           local current = vim.api.nvim_get_current_buf()
           for _, buf in ipairs(vim.api.nvim_list_bufs()) do
             if buf ~= current and vim.bo[buf].buflisted then
-              pcall(vim.cmd, "bdelete " .. buf)
+              local ok, err = pcall(vim.cmd, "bdelete " .. buf)
+              if not ok then
+                vim.notify(err, vim.log.levels.WARN)
+              end
             end
           end
         end
