@@ -18,7 +18,7 @@
     {
       _module.args.pkgs = pkgs;
 
-      formatter = pkgs.nixfmt;
+      formatter = pkgs.nixfmt-tree;
       packages = lib.filterAttrs (_: lib.meta.availableOn pkgs.stdenv.hostPlatform) customPackages;
 
       # Built for the evaluating system, so Linux CI can update Darwin-only packages too.
