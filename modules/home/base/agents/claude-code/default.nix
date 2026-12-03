@@ -6,6 +6,7 @@
 }:
 let
   sharedSkills = import ../skills { inherit lib; };
+  sharedMcpServers = import ../mcp-servers.nix { inherit lib pkgs; };
 in
 {
   programs.claude-code = {
@@ -36,11 +37,6 @@ in
     commandsDir = ./commands;
     skills = sharedSkills;
 
-    mcpServers = {
-      context7 = {
-        type = "stdio";
-        command = lib.getExe pkgs.context7-mcp;
-      };
-    };
+    mcpServers = sharedMcpServers;
   };
 }
