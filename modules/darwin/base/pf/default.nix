@@ -11,9 +11,10 @@ let
   rules = import ./rules.nix { inherit cfg lib; };
 
   managedStateFile = "/var/db/pf-tailscale.anchor";
-  enableTokenFile = "/var/run/pf-tailscale.enable-token";
+  pfEnableTokenFile = "/var/run/pf-tailscale.enable-token";
   activationLockFile = "/var/run/pf-tailscale.lock";
   reloadMarker = "/var/run/pf-tailscale.reload-main";
+  legacyTopLevelAnchor = rules.anchorName;
 
   loadBootRules = pkgs.writeScript "load-boot-rules" (builtins.readFile ./scripts/load-boot-rules.sh);
   updateRules = pkgs.writeScript "update-rules" (builtins.readFile ./scripts/update-rules.sh);
@@ -29,9 +30,9 @@ let
   managedPfConfFile = pkgs.writeText "pf-tailscale.conf" rules.pfConf;
   denyRulesFile = pkgs.writeText "pf-tailscale-deny-rules" rules.denyOnlyRules;
 
-  loadBootArguments = [
+  bootstrapDenyOnlyPfArguments = [
     "${scriptDirectory}/pf-tailscale-bootstrap"
-    enableTokenFile
+    pfEnableTokenFile
     activationLockFile
     reloadMarker
   ];
@@ -45,16 +46,38 @@ let
     "${ruleDirectory}/block-rules"
     activationLockFile
     "${scriptDirectory}/pf-tailscale-bootstrap"
-    enableTokenFile
+    pfEnableTokenFile
   ];
 
   cleanupArguments = [
     "${cleanupRules}"
     managedStateFile
-    enableTokenFile
+    pfEnableTokenFile
     activationLockFile
     "${defaultPfConfFile}"
   ];
+
+  reconcileOrCleanupPf =
+    if anyRulesEnabled then
+      ''
+        ${lib.escapeShellArgs bootstrapDenyOnlyPfArguments}
+
+        if ${lib.escapeShellArgs updateArguments}; then
+          update_status=0
+        else
+          update_status=$?
+        fi
+
+        if [ "$update_status" -ne 0 ] && [ "$update_status" -ne 75 ]; then
+          exit "$update_status"
+        fi
+
+        /sbin/pfctl -a ${lib.escapeShellArg legacyTopLevelAnchor} -F rules
+      ''
+    else
+      ''
+        ${lib.escapeShellArgs cleanupArguments}
+      '';
 in
 {
   options.dotfiles.pf = {
@@ -73,30 +96,7 @@ in
 
   config = lib.mkMerge [
     {
-      # Keep cleanup active even when every PF option is disabled. The state file
-      # records whether a previous generation installed rules that must be removed.
-      system.activationScripts.postActivation.text =
-        if anyRulesEnabled then
-          ''
-            ${lib.escapeShellArgs loadBootArguments}
-
-            if ${lib.escapeShellArgs updateArguments}; then
-              update_status=0
-            else
-              update_status=$?
-            fi
-
-            if [ "$update_status" -ne 0 ] && [ "$update_status" -ne 75 ]; then
-              exit "$update_status"
-            fi
-
-            # Remove rules left by versions that used a top-level anchor.
-            /sbin/pfctl -a ${lib.escapeShellArg rules.anchorName} -F rules
-          ''
-        else
-          ''
-            ${lib.escapeShellArgs cleanupArguments}
-          '';
+      system.activationScripts.postActivation.text = reconcileOrCleanupPf;
     }
 
     (lib.mkIf anyRulesEnabled {
@@ -123,15 +123,11 @@ in
         ]}
       '';
       environment.etc."newsyslog.d/pf-tailscale.conf".text = ''
-        # logfilename                 owner:group  mode  count  size  when  flags
         /var/log/pf-tailscale.log     root:wheel   640   5      1024  *     NJ
       '';
 
-      # macOS loads /etc/pf.conf at startup but intentionally does not enable PF.
-      # This job installs deny-only rules without depending on Tailscale. The PF
-      # reference token it owns is persisted so disabling the options can release it.
       launchd.daemons.pf-tailscale-bootstrap.serviceConfig = {
-        ProgramArguments = loadBootArguments;
+        ProgramArguments = bootstrapDenyOnlyPfArguments;
         RunAtLoad = true;
         KeepAlive.SuccessfulExit = false;
         ThrottleInterval = 10;

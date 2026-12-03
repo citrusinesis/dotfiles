@@ -5,7 +5,6 @@
 
   programs.firefox = {
     enable = true;
-    # On macOS the cask provides the app; Home Manager then writes the policies to the org.mozilla.firefox defaults domain.
     package = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin null;
 
     policies = {
@@ -22,7 +21,6 @@
       };
     };
 
-    # Left unmanaged on macOS so Home Manager does not overwrite the profiles.ini Firefox created there.
     profiles = lib.mkIf pkgs.stdenv.hostPlatform.isLinux { default.isDefault = true; };
   };
 

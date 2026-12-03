@@ -1,9 +1,11 @@
 let
+  hidCapsLock = 30064771129;
+  hidF18 = 30064771181;
   hidutilKeyMapping = builtins.toJSON {
     UserKeyMapping = [
       {
-        HIDKeyboardModifierMappingSrc = 30064771129; # 0x700000039 — Caps Lock
-        HIDKeyboardModifierMappingDst = 30064771181; # 0x70000006D — F18
+        HIDKeyboardModifierMappingSrc = hidCapsLock;
+        HIDKeyboardModifierMappingDst = hidF18;
       }
     ];
   };

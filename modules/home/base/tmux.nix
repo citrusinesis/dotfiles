@@ -1,5 +1,11 @@
 { pkgs, ... }:
-
+let
+  continuumAfterFinalStatusRight = ''
+    set -g @continuum-restore 'on'
+    set -g @continuum-save-interval '10'
+    run-shell ${pkgs.tmuxPlugins.continuum}/share/tmux-plugins/continuum/continuum.tmux
+  '';
+in
 {
   programs.tmux = {
     enable = true;
@@ -55,10 +61,7 @@
       run-shell ${pkgs.tmuxPlugins.cpu}/share/tmux-plugins/cpu/cpu.tmux
       run-shell ${pkgs.tmuxPlugins.battery}/share/tmux-plugins/battery/battery.tmux
 
-      # Continuum appends its autosave hook to the final status-right value.
-      set -g @continuum-restore 'on'
-      set -g @continuum-save-interval '10'
-      run-shell ${pkgs.tmuxPlugins.continuum}/share/tmux-plugins/continuum/continuum.tmux
+      ${continuumAfterFinalStatusRight}
     '';
   };
 }

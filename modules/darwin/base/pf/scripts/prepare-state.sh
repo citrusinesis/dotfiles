@@ -52,20 +52,27 @@ state_candidate=
 
 pf_conf_backup=/etc/pf.conf.before-nix-darwin
 previous_pf_conf="$rule_directory/managed-pf.conf"
+stock_macos_pf_conf_sha256=6fb5b260918922ca5ca4dfb296967d8edb9c12f2c043f26b64590758441d682d
 
-# Preserve custom rules, but recognize both Apple's stock file and earlier managed generations.
-if [ -e /etc/pf.conf ]; then
+is_custom_pf_conf() {
   current_hash=$(/usr/bin/shasum -a 256 /etc/pf.conf | /usr/bin/awk '{print $1}')
-  if ! /usr/bin/cmp -s /etc/pf.conf "$managed_pf_conf" \
+  ! /usr/bin/cmp -s /etc/pf.conf "$managed_pf_conf" \
     && ! /usr/bin/cmp -s /etc/pf.conf "$default_pf_conf" \
     && ! { [ -f "$previous_pf_conf" ] && /usr/bin/cmp -s /etc/pf.conf "$previous_pf_conf"; } \
-    && [ "$current_hash" != 6fb5b260918922ca5ca4dfb296967d8edb9c12f2c043f26b64590758441d682d ]; then
-    if [ -e "$pf_conf_backup" ]; then
-      /usr/bin/printf '%s\n' 'Refusing to overwrite the existing PF configuration backup.' >&2
-      exit 1
-    fi
-    /bin/cp -pL /etc/pf.conf "$pf_conf_backup"
+    && [ "$current_hash" != "$stock_macos_pf_conf_sha256" ]
+}
+
+install_real_boot_file() {
+  /bin/rm -f "$2"
+  /usr/bin/install -o root -g wheel -m 0644 "$1" "$2"
+}
+
+if [ -e /etc/pf.conf ] && is_custom_pf_conf; then
+  if [ -e "$pf_conf_backup" ]; then
+    /usr/bin/printf '%s\n' 'Refusing to overwrite the existing PF configuration backup.' >&2
+    exit 1
   fi
+  /bin/cp -pL /etc/pf.conf "$pf_conf_backup"
 fi
 
 anchor_path="/etc/pf.anchors/$current_anchor"
@@ -83,10 +90,8 @@ if ! /usr/bin/cmp -s /etc/pf.conf "$managed_pf_conf"; then
   /usr/bin/touch "$reload_marker"
 fi
 
-# Remove store links first so install always creates real boot-accessible files.
-/bin/rm -f /etc/pf.conf "$anchor_path"
-/usr/bin/install -o root -g wheel -m 0644 "$managed_pf_conf" /etc/pf.conf
 /usr/bin/install -d -o root -g wheel -m 0755 /etc/pf.anchors
-/usr/bin/install -o root -g wheel -m 0644 "$deny_rules" "$anchor_path"
+install_real_boot_file "$managed_pf_conf" /etc/pf.conf
+install_real_boot_file "$deny_rules" "$anchor_path"
 /usr/bin/install -o root -g wheel -m 0644 "$managed_pf_conf" "$previous_pf_conf"
 /usr/bin/install -o root -g wheel -m 0644 "$deny_rules" "$rule_directory/managed-anchor"

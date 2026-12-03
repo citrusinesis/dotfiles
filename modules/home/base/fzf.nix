@@ -1,5 +1,8 @@
 { lib, pkgs, ... }:
-
+let
+  beforeCompinit = lib.mkOrder 550;
+  disableCompetingCtrlR = "";
+in
 {
   programs.fzf = {
     enable = true;
@@ -9,8 +12,7 @@
       "--border"
       "--info=inline"
     ];
-    # Atuin owns Ctrl-R for history search; disable fzf's competing binding.
-    historyWidget.zsh.command = "";
+    historyWidget.zsh.command = disableCompetingCtrlR;
   };
 
   programs.zsh = {
@@ -22,8 +24,7 @@
       }
     ];
 
-    # mkOrder 550: declare zstyles before compinit runs and fzf-tab is sourced.
-    initContent = lib.mkOrder 550 ''
+    initContent = beforeCompinit ''
       zstyle ':completion:*:descriptions' format '[%d]'
       zstyle ':completion:*' list-colors ''${(s.:.)LS_COLORS}
       zstyle ':completion:*' menu no

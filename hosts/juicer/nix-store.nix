@@ -1,6 +1,5 @@
 { lib, pkgs, ... }:
 let
-  # The encrypted APFS volume created by the installer on juicer.
   volumeUUID = "46786343-EDAE-40B0-BA7F-6103D102708B";
   launcherPath = "/Library/Scripts/nix-darwin/nix-store-mount";
   launcher = pkgs.writeText "nix-store-mount" ''
@@ -8,7 +7,6 @@ let
     set -eu
     set -o pipefail
 
-    # Activating an already mounted system must not try to unlock it again.
     if /sbin/mount | /usr/bin/grep -q ' on /nix ('; then
       exit 0
     fi

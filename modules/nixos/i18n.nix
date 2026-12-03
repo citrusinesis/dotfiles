@@ -26,7 +26,6 @@
         addons = [ pkgs.fcitx5-hangul ];
 
         settings = {
-          # Same toggle keys kime used: the Hangul key on Korean keyboards, Right Alt elsewhere.
           globalOptions."Hotkey/TriggerKeys" = {
             "0" = "Hangul";
             "1" = "Alt_R";

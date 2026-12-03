@@ -21,7 +21,6 @@
       "RunCat Neo" = 6757801838;
     };
 
-    # Home modules declare the casks for the applications they configure.
     casks = lib.concatMap (home: home.dotfiles.casks) (lib.attrValues config.home-manager.users);
   };
 }

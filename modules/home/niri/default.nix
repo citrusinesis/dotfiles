@@ -9,8 +9,9 @@ let
   defaults = pkgs.runCommand "niri-default-config.kdl" { } ''
     cp ${pkgs.niri.doc}/share/doc/niri/default-config.kdl $out
     substituteInPlace $out \
-      --replace-fail 'spawn-at-startup "waybar"' '// The shell is managed by its systemd user service.'
+      --replace-fail 'spawn-at-startup "waybar"' ""
   '';
+  noctaliaBlurredSurfaceNamespaces = "^noctalia-(bar-.*|notification|dock|panel|attached-panel|osd)$";
   niriConfig = pkgs.writeText "niri-config.kdl" ''
     include "${defaults}"
     include optional=true "${config.xdg.configHome}/niri/noctalia.kdl"
@@ -37,7 +38,6 @@ let
         focus-ring { width 1; }
     }
 
-    // Preserve the upstream keys while connecting the selected applications.
     binds {
         Mod+T hotkey-overlay-title="Open a Terminal: Ghostty" { spawn "ghostty"; }
         Mod+D hotkey-overlay-title="Run an Application: Noctalia" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
@@ -45,7 +45,6 @@ let
     }
 
     window-rule {
-        // Keep focus/border colors at the edges of transparent windows.
         draw-border-with-background false
         geometry-corner-radius 12
         clip-to-geometry true
@@ -62,9 +61,7 @@ let
     }
 
     layer-rule {
-        // Noctalia supplies the exact blur regions. The full-screen click
-        // shield and wallpaper must not receive forced whole-surface blur.
-        match namespace="^noctalia-(bar-.*|notification|dock|panel|attached-panel|osd)$"
+        match namespace="${noctaliaBlurredSurfaceNamespaces}"
         background-effect { xray false; }
     }
 
@@ -85,7 +82,6 @@ in
     };
   };
 
-  # GUI editors sign commits without a terminal, so curses pinentry cannot prompt there; pinentry-qt falls back to curses on TTY/SSH.
   config.services.gpg-agent.pinentry.package = pkgs.pinentry-qt;
 
   config.xdg.configFile."niri/config.kdl".source =

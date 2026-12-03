@@ -14,6 +14,7 @@
       customPackages = {
         inherit (pkgs) apple-container helium-browser kata-kernel;
       };
+      allPlatformUpdateScripts = lib.mapAttrs (_: package: package.updateScript) customPackages;
     in
     {
       _module.args.pkgs = pkgs;
@@ -21,9 +22,6 @@
       formatter = pkgs.nixfmt-tree;
       packages = lib.filterAttrs (_: lib.meta.availableOn pkgs.stdenv.hostPlatform) customPackages;
 
-      # Built for the evaluating system, so Linux CI can update Darwin-only packages too.
-      legacyPackages.packageUpdateScripts = lib.mapAttrs (
-        _: package: package.updateScript
-      ) customPackages;
+      legacyPackages.packageUpdateScripts = allPlatformUpdateScripts;
     };
 }

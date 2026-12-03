@@ -637,9 +637,8 @@
       key = "<leader>y";
       action.__raw = ''
         function()
-          _G.DotfilesOsc52Operator = function(kind)
+          _G.DotfilesOsc52CopyWithoutYanking = function(kind)
             local regtype = ({ char = "v", line = "V", block = "\22" })[kind]
-            -- Read the region directly so copying leaves the yank registers intact.
             local lines = vim.fn.getregion(vim.fn.getpos("'["), vim.fn.getpos("']"), {
               type = regtype,
               exclusive = false,
@@ -649,7 +648,7 @@
             end
             require("vim.ui.clipboard.osc52").copy("+")(lines, regtype)
           end
-          vim.go.operatorfunc = "v:lua.DotfilesOsc52Operator"
+          vim.go.operatorfunc = "v:lua.DotfilesOsc52CopyWithoutYanking"
           return "g@"
         end
       '';

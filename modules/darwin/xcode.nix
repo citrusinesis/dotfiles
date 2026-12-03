@@ -9,6 +9,7 @@ let
   xcodebuild = "DEVELOPER_DIR=${developerDir} ${developerDir}/usr/bin/xcodebuild";
   simctl = "DEVELOPER_DIR=${developerDir} ${developerDir}/usr/bin/simctl";
   asUser = "/usr/bin/sudo -H -u ${lib.escapeShellArg config.system.primaryUser} --";
+  afterHomebrewActivationOrder = 1800;
 in
 {
   homebrew.masApps.Xcode = 497799835;
@@ -24,8 +25,7 @@ in
     DVTTextHighlightCurrentLine = true;
   };
 
-  # Xcode setup needs Homebrew installation and the earlier activation hooks to finish.
-  system.activationScripts.postActivation.text = lib.mkOrder 1800 ''
+  system.activationScripts.postActivation.text = lib.mkOrder afterHomebrewActivationOrder ''
     if [ -d ${developerDir} ]; then
       if [ "$(/usr/bin/xcode-select -p 2>/dev/null)" != ${developerDir} ]; then
         echo "Selecting Xcode as the active developer directory..."

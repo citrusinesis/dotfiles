@@ -10,7 +10,7 @@
   services.resolved.enable = lib.mkForce false;
   environment.etc."resolv.conf".enable = lib.mkForce false;
 
-  # Proxmox supplies eth0 and Capitol configures it directly below; networkd
+  # Proxmox supplies eth0 and Capitol configures it via capitol-static-network.service; networkd
   # has no .network unit to wait for and would always time out after 120s.
   systemd.network.wait-online.enable = lib.mkForce false;
 

@@ -14,7 +14,7 @@ token_file=$8
 last_anchor=/var/run/pf-tailscale.last-anchor
 lock_attempts=0
 
-load_anchor() {
+load_nested_filter_rules_only() {
   if ! pfctl_output=$(
     /sbin/pfctl \
       -a "$runtime_anchor" \
@@ -101,14 +101,12 @@ fi
   if "$tailscale_ready"; then
     /bin/cat "$pass_rules_file"
   else
-    /usr/bin/printf '%s\n' '# Tailscale is not ready; install deny-only rules and retry.' 'pass in quick on lo0'
+    /usr/bin/printf '%s\n' 'pass in quick on lo0'
   fi
 
   /bin/cat "$block_rules_file"
 } > "$anchor_candidate"
 
-# The existing com.apple/* hook evaluates this direct child anchor. Loading
-# filter rules only avoids both the main ruleset and unsupported ALTQ.
 anchor_unchanged=false
 if /usr/bin/cmp -s "$anchor_candidate" "$last_anchor" \
   && /sbin/pfctl -s info | /usr/bin/grep -q '^Status: Enabled'; then
@@ -119,7 +117,7 @@ if /usr/bin/cmp -s "$anchor_candidate" "$last_anchor" \
 fi
 
 if ! "$anchor_unchanged"; then
-  load_anchor "$anchor_candidate"
+  load_nested_filter_rules_only "$anchor_candidate"
   /bin/cp "$anchor_candidate" "$last_anchor"
 fi
 

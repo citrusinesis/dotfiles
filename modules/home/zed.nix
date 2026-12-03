@@ -129,7 +129,6 @@ in
 
       lsp.nixd.settings.nixd.formatting.command = [ "nixfmt" ];
 
-      # Python
       languages.Python = {
         language_servers = [
           "basedpyright"
@@ -151,7 +150,6 @@ in
         fixAll = true;
       };
 
-      # Go
       languages.Go = {
         language_servers = [
           "gopls"
@@ -199,7 +197,6 @@ in
         };
       };
 
-      # Rust
       languages.Rust = {
         code_actions_on_format = {
           "source.fixAll" = true;

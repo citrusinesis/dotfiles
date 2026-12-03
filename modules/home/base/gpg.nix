@@ -6,7 +6,6 @@
 }:
 
 {
-  # Agents sign commits through this so an uncached passphrase fails at once instead of opening pinentry over their TUI.
   home.packages = [
     (pkgs.writeShellScriptBin "gpg-nopinentry" ''
       exec ${config.programs.gpg.package}/bin/gpg --pinentry-mode error "$@"
@@ -27,9 +26,7 @@
     enableZshIntegration = true;
     defaultCacheTtl = 28800;
     maxCacheTtl = 86400;
-    # Desktop modules override this with a graphical pinentry so GUI apps can sign.
     pinentry.package = lib.mkDefault (
-      # Native authentication helper: the explicit exception to cask-owned GUI apps.
       if pkgs.stdenv.hostPlatform.isDarwin then pkgs.pinentry_mac else pkgs.pinentry-curses
     );
   };

@@ -61,7 +61,6 @@ stdenv.mkDerivation (finalAttrs: {
         auth=(-H "Authorization: Bearer $GITHUB_TOKEN")
       fi
 
-      # apple/container tags releases with bare versions (1.7.1), so a v-prefixed tag fails validation.
       latest=$(curl -fsSL "''${auth[@]}" https://api.github.com/repos/apple/container/releases/latest | jq -er .tag_name)
       if [[ ! $latest =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
         echo "unexpected apple-container release tag: $latest" >&2

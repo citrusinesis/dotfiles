@@ -1,7 +1,6 @@
 { lib, ... }:
 
 {
-  # Shared preferences; account modules may override individual keys.
   system.defaults = {
     CustomUserPreferences = {
       "com.apple.desktopservices" = {

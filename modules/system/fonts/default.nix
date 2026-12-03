@@ -18,7 +18,6 @@ in
           appearance.monospaceFallback
         ];
       };
-      # Apply the same fallback to apps requesting Hack explicitly.
       localConf = ''
         <alias binding="strong">
           <family>${appearance.monospaceFont}</family>

@@ -74,7 +74,6 @@ in
       "workbench.sideBar.location" = "right";
       "workbench.activityBar.location" = "top";
 
-      # Keep startup and title-bar UI focused on code.
       "workbench.startupEditor" = "none";
       "workbench.secondarySideBar.defaultVisibility" = "hidden";
       "window.commandCenter" = false;
@@ -98,7 +97,6 @@ in
         scminput = false;
       };
 
-      # Nix
       "nix.enableLanguageServer" = true;
       "nix.serverPath" = "nixd";
       "nix.serverSettings" = {
@@ -115,7 +113,6 @@ in
         "editor.formatOnSave" = true;
       };
 
-      # Rust
       "rust-analyzer.check.command" = "clippy";
       "rust-analyzer.checkOnSave" = true;
 
@@ -132,7 +129,6 @@ in
         "editor.formatOnSave" = true;
       };
 
-      # Go
       "go.useLanguageServer" = true;
       "go.toolsManagement.autoUpdate" = false;
       "go.lintTool" = "golangci-lint";
@@ -162,7 +158,6 @@ in
         };
       };
 
-      # Python
       "python.languageServer" = "None";
       "python.defaultInterpreterPath" = ".venv/bin/python";
       "python.terminal.activateEnvironment" = true;

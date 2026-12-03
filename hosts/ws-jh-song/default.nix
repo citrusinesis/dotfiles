@@ -16,7 +16,6 @@
 
   proxmoxLXC = {
     manageHostName = true;
-    # Keep the Proxmox-side network definition outside this Git flake.
     manageNetwork = false;
   };
 

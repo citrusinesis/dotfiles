@@ -1,6 +1,5 @@
 { config, pkgs, ... }:
 {
-  # Codex runs only as a worker under the Claude orchestrator: it gets the shared rules, and the task prompt carries the worker contract.
   programs.codex = {
     enable = true;
     package = pkgs.llm-agents.codex;

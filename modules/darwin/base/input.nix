@@ -1,7 +1,41 @@
 { lib, ... }:
+let
+  symbolicHotKeyIds = {
+    selectPreviousInputSource = "60";
+    selectNextInputSource = "61";
+    showSpotlightSearch = "64";
+    showFinderSearchWindow = "65";
+    moveLeftASpace = "79";
+    moveRightASpace = "81";
+    showNotificationCenter = "163";
+  };
 
+  noAscii = 65535;
+  noModifiers = 0;
+  ctrlArrowModifiers = 8650752;
+
+  f13KeyCode = 105;
+  f18KeyCode = 79;
+  leftArrowKeyCode = 123;
+  rightArrowKeyCode = 124;
+
+  standardShortcut = keyCode: modifiers: {
+    enabled = lib.mkDefault true;
+    value = {
+      parameters = lib.mkDefault [
+        noAscii
+        keyCode
+        modifiers
+      ];
+      type = lib.mkDefault "standard";
+    };
+  };
+
+  disabledShortcut = {
+    enabled = lib.mkDefault false;
+  };
+in
 {
-  # Shared preferences; account modules may override individual keys.
   system.defaults = {
     CustomUserPreferences = {
       "com.apple.HIToolbox" = {
@@ -29,71 +63,13 @@
 
       "com.apple.symbolichotkeys" = {
         AppleSymbolicHotKeys = {
-          # Show Notification Center on F13.
-          "163" = {
-            enabled = lib.mkDefault true;
-            value = {
-              parameters = lib.mkDefault [
-                65535
-                105
-                0
-              ];
-              type = lib.mkDefault "standard";
-            };
-          };
-
-          # Disable the previous input source shortcut.
-          "60" = {
-            enabled = lib.mkDefault false;
-          };
-
-          # Select the next input source on F18 (mapped from Caps Lock).
-          "61" = {
-            enabled = lib.mkDefault true;
-            value = {
-              parameters = lib.mkDefault [
-                65535
-                79
-                0
-              ];
-              type = lib.mkDefault "standard";
-            };
-          };
-
-          # Disable Spotlight shortcuts to avoid collisions.
-          "64" = {
-            enabled = lib.mkDefault false;
-          };
-
-          "65" = {
-            enabled = lib.mkDefault false;
-          };
-
-          # Switch to the space on the left with Ctrl+Left.
-          "79" = {
-            enabled = lib.mkDefault true;
-            value = {
-              parameters = lib.mkDefault [
-                65535
-                123
-                8650752
-              ];
-              type = lib.mkDefault "standard";
-            };
-          };
-
-          # Switch to the space on the right with Ctrl+Right.
-          "81" = {
-            enabled = lib.mkDefault true;
-            value = {
-              parameters = lib.mkDefault [
-                65535
-                124
-                8650752
-              ];
-              type = lib.mkDefault "standard";
-            };
-          };
+          ${symbolicHotKeyIds.showNotificationCenter} = standardShortcut f13KeyCode noModifiers;
+          ${symbolicHotKeyIds.selectPreviousInputSource} = disabledShortcut;
+          ${symbolicHotKeyIds.selectNextInputSource} = standardShortcut f18KeyCode noModifiers;
+          ${symbolicHotKeyIds.showSpotlightSearch} = disabledShortcut;
+          ${symbolicHotKeyIds.showFinderSearchWindow} = disabledShortcut;
+          ${symbolicHotKeyIds.moveLeftASpace} = standardShortcut leftArrowKeyCode ctrlArrowModifiers;
+          ${symbolicHotKeyIds.moveRightASpace} = standardShortcut rightArrowKeyCode ctrlArrowModifiers;
         };
       };
     };

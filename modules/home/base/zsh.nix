@@ -7,6 +7,18 @@
 
 let
   nom = lib.getExe pkgs.nix-output-monitor;
+  beforeCompinit = lib.mkOrder 550;
+  afterAllInit = lib.mkOrder 2000;
+  demoteHomebrewInPath = lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
+    path=("''${(@)path:#/opt/homebrew/bin}")
+    path=("''${(@)path:#/opt/homebrew/sbin}")
+    path+=(/opt/homebrew/bin /opt/homebrew/sbin)
+  '';
+  sourceLocalOverrides = ''
+    if [ -f ~/.zshrc.local ]; then
+      source ~/.zshrc.local
+    fi
+  '';
 in
 {
   home.sessionPath = [
@@ -70,7 +82,7 @@ in
     };
 
     initContent = lib.mkMerge [
-      (lib.mkOrder 550 ''
+      (beforeCompinit ''
         if [[ -o login && -o interactive && -t 1 && -z ''${SSH_CONNECTION:-} && -z ''${CI:-} ]]; then
           ${pkgs.fastfetch}/bin/fastfetch
         fi
@@ -78,19 +90,9 @@ in
         bindkey "^[[1;5C" forward-word
         bindkey "^[[1;5D" backward-word
 
-        ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
-          # GUI apps can still find Homebrew, but Nix-provided tools win.
-          path=("''${(@)path:#/opt/homebrew/bin}")
-          path=("''${(@)path:#/opt/homebrew/sbin}")
-          path+=(/opt/homebrew/bin /opt/homebrew/sbin)
-        ''}
+        ${demoteHomebrewInPath}
       '')
-      # Past every mkAfter so local overrides win over all Nix-generated init.
-      (lib.mkOrder 2000 ''
-        if [ -f ~/.zshrc.local ]; then
-          source ~/.zshrc.local
-        fi
-      '')
+      (afterAllInit sourceLocalOverrides)
     ];
 
     plugins = [

@@ -2,8 +2,6 @@
 let
   mkHost = import ../lib/mk-host.nix { inherit inputs lib; };
 
-  # Each host is configured by hosts/<name>/default.nix (system) and
-  # hosts/<name>/home.nix (its user's Home).
   hosts = {
     blender = {
       system = "x86_64-linux";
