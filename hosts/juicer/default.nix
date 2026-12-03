@@ -7,6 +7,14 @@
     ./nix-store.nix
   ];
 
+  dotfiles.pf = {
+    screen-sharing = {
+      enable = true;
+      high-performance = true;
+    };
+    ssh.enable = true;
+  };
+
   system.defaults = {
     ".GlobalPreferences"."com.apple.mouse.scaling" = 1.5;
     NSGlobalDomain = {
