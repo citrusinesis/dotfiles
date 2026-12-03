@@ -9,6 +9,7 @@
   imports = [
     inputs.disko.nixosModules.disko
     ../../modules/nixos/base.nix
+    ../../modules/nixos/bluetooth.nix
     ../../modules/nixos/niri.nix
     ../../modules/nixos/noctalia.nix
     ../../modules/nixos/nvidia.nix
@@ -25,10 +26,46 @@
     ./users.nix
   ];
 
-  # Track the latest stable kernel available in the locked nixpkgs input.
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
-  environment.systemPackages = [ pkgs.efibootmgr ];
+  hardware.bluetooth.settings.General.Experimental = true;
+  hardware.i2c.enable = true;
+
+  environment.systemPackages = [
+    pkgs.ddcutil
+    pkgs.efibootmgr
+  ];
+
+  services.pipewire.wireplumber.configPackages = [
+    (pkgs.writeTextDir "share/wireplumber/wireplumber.conf.d/disable-suspension.conf" ''
+      monitor.alsa.rules = [
+        {
+          matches = [
+            { node.name = "~alsa_input.*" },
+            { node.name = "~alsa_output.*" }
+          ]
+          actions = {
+            update-props = {
+              session.suspend-timeout-seconds = 0
+            }
+          }
+        }
+      ]
+      monitor.bluez.rules = [
+        {
+          matches = [
+            { node.name = "~bluez_input.*" },
+            { node.name = "~bluez_output.*" }
+          ]
+          actions = {
+            update-props = {
+              session.suspend-timeout-seconds = 0
+            }
+          }
+        }
+      ]
+    '')
+  ];
 
   services.displayManager.defaultSession = "niri";
   services.displayManager.noctalia-greeter.settings.output = {

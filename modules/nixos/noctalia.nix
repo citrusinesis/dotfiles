@@ -19,7 +19,6 @@ in
 
   services.displayManager.noctalia-greeter = {
     enable = true;
-    # Grant only the packaged appearance-sync operation to the active local user.
     passwordlessSyncUsers = [ config.dotfiles.primaryUser ];
     cursorTheme = {
       package = pkgs.bibata-cursors;
@@ -38,8 +37,4 @@ in
   systemd.tmpfiles.rules = [
     "C /var/lib/noctalia-greeter/sync.toml 0644 greeter greeter - ${initialGreeterAppearance}"
   ];
-
-  # DDC/CI backs Noctalia's external-monitor brightness control.
-  hardware.i2c.enable = true;
-  environment.systemPackages = [ pkgs.ddcutil ];
 }

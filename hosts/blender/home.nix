@@ -3,6 +3,18 @@
   pkgs,
   ...
 }:
+let
+  noctaliaCommunityPlugins = pkgs.fetchFromGitHub {
+    owner = "noctalia-dev";
+    repo = "community-plugins";
+    rev = "8f965305dfda5e987bbf0a17a359352f50f0539d";
+    sparseCheckout = [
+      "tailscale"
+      "warp"
+    ];
+    hash = "sha256-qLw0dcsW0ncbMiPQ0nlKS0oTOMvvZj3M7mTs9Z6gBB4=";
+  };
+in
 {
   imports = [
     ../../modules/home/base
@@ -17,7 +29,8 @@
     ../../modules/home/noctalia
   ];
 
-  # Shared shell initialization already runs fastfetch for login shells; skip tmux panes, subshells, and editor terminals.
+  home.packages = [ pkgs.ddcui ];
+
   programs.zsh.initContent = lib.mkAfter ''
     if [[ -o interactive && ! -o login && -t 1 && -z ''${SSH_CONNECTION:-} && -z ''${CI:-} && -z ''${TMUX:-} && -z ''${ZED_TERM:-} && -z ''${VSCODE_INJECTION:-} ]] && (( SHLVL == 1 )); then
       ${pkgs.fastfetch}/bin/fastfetch
@@ -49,6 +62,37 @@
     mode = "system";
     light = "Catppuccin Latte - No Italics";
     dark = "Catppuccin Mocha - No Italics";
+  };
+
+  dotfiles.noctalia.bar.serviceWidgets = [
+    "tailscale"
+    "warp"
+  ];
+
+  programs.noctalia.settings = {
+    brightness.enable_ddcutil = true;
+    plugins = {
+      source = [
+        {
+          name = "pinned-community";
+          kind = "path";
+          location = "${noctaliaCommunityPlugins}";
+          enabled = true;
+        }
+      ];
+      enabled = [
+        "davemhammer/tailscale"
+        "levi/warp"
+      ];
+    };
+    plugin_settings."davemhammer/tailscale".notify_on_peer_change = false;
+    widget = {
+      tailscale = {
+        type = "davemhammer/tailscale:status";
+        show_counts = false;
+      };
+      warp.type = "levi/warp:warp";
+    };
   };
 
   programs.firefox.profiles.default.settings."media.hardware-video-decoding.force-enabled" = true;
