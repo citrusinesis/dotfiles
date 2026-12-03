@@ -1,4 +1,9 @@
-{ pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   home.packages = with pkgs; [
@@ -32,5 +37,8 @@
   programs.lazygit = {
     enable = true;
     enableZshIntegration = true;
+    settings.git.diffRenderers = [
+      { command = "${lib.getExe config.programs.delta.package} --paging=never"; }
+    ];
   };
 }
