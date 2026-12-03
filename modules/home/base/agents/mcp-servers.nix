@@ -1,10 +1,12 @@
-{ lib, pkgs }:
+{ lib, pkgs, ... }:
 {
-  context7.command = lib.getExe pkgs.context7-mcp;
-}
-// lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
-  xcode = {
-    command = "/usr/bin/xcrun";
-    args = [ "mcpbridge" ];
+  options.dotfiles.agents.mcpServers = lib.mkOption {
+    type = lib.types.attrsOf (lib.types.attrsOf lib.types.anything);
+    default = { };
+    description = "MCP servers shared across Antigravity, Claude Code, and Codex.";
+  };
+
+  config.dotfiles.agents.mcpServers = {
+    context7.command = lib.getExe pkgs.context7-mcp;
   };
 }

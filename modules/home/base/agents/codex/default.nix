@@ -1,7 +1,4 @@
-{ lib, pkgs, ... }:
-let
-  sharedMcpServers = import ../mcp-servers.nix { inherit lib pkgs; };
-in
+{ config, pkgs, ... }:
 {
   # Codex runs only as a worker under the Claude orchestrator: it gets the shared rules, and the task prompt carries the worker contract.
   programs.codex = {
@@ -14,7 +11,7 @@ in
       approvals_reviewer = "user";
       sandbox_mode = "danger-full-access";
       personality = "pragmatic";
-      mcp_servers = sharedMcpServers;
+      mcp_servers = config.dotfiles.agents.mcpServers;
     };
     context = ''
       # Codex instructions

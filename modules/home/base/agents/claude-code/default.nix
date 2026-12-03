@@ -6,7 +6,6 @@
 }:
 let
   sharedSkills = import ../skills { inherit lib; };
-  sharedMcpServers = import ../mcp-servers.nix { inherit lib pkgs; };
 in
 {
   programs.claude-code = {
@@ -36,6 +35,6 @@ in
     commandsDir = ./commands;
     skills = sharedSkills;
 
-    mcpServers = sharedMcpServers;
+    mcpServers = config.dotfiles.agents.mcpServers;
   };
 }

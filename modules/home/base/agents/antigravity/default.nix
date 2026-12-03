@@ -1,7 +1,11 @@
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   sharedSkills = import ../skills { inherit lib; };
-  sharedMcpServers = import ../mcp-servers.nix { inherit lib pkgs; };
 
   inlineRules = lib.concatMapStringsSep "\n\n" builtins.readFile [
     ../rules/chat.md
@@ -17,7 +21,9 @@ in
       name: path: lib.nameValuePair ".gemini/config/skills/${name}" { source = path; }
     ) sharedSkills
     // {
-      ".gemini/config/mcp_config.json".text = builtins.toJSON { mcpServers = sharedMcpServers; };
+      ".gemini/config/mcp_config.json".text = builtins.toJSON {
+        mcpServers = config.dotfiles.agents.mcpServers;
+      };
       ".gemini/GEMINI.md".text = ''
         ${inlineRules}
 
