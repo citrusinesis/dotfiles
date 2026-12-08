@@ -1,3 +1,8 @@
 {
-  imports = [ ../../modules/home/base ];
+  imports = [
+    ../../modules/home/base
+    ../../modules/home/rex.nix
+  ];
+
+  services.rex.enable = true;
 }
