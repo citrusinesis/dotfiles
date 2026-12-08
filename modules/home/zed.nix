@@ -15,6 +15,7 @@ in
       "codebook"
 
       "nix"
+      "lua"
       "dependi"
 
       "git-firefly"
