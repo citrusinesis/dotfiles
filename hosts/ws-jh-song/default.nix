@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   modulesPath,
   ...
@@ -23,7 +24,10 @@
 
   services.tailscale.enable = true;
 
-  # Keep OpenSSH as a break-glass path if Tailscale SSH is unavailable.
+  networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [
+    7297
+  ];
+
   services.openssh.enable = lib.mkForce true;
   services.openssh.startWhenNeeded = lib.mkForce false;
 
