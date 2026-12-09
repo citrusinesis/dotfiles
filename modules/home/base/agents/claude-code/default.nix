@@ -30,6 +30,9 @@ in
       paths = [
         ../rules
         ./rules
+        (pkgs.writeTextDir "local.md" ''
+          @${config.dotfiles.agents.localInstructions}
+        '')
       ];
     };
     commandsDir = ./commands;

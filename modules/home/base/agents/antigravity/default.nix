@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   pkgs,
   ...
@@ -17,6 +18,7 @@ in
     enable = true;
     package = pkgs.llm-agents.antigravity-cli;
     enableMcpIntegration = true;
+    mutableSettings = true;
     context.GEMINI = ''
       ${inlineRules}
 
@@ -26,6 +28,10 @@ in
 
       - Before writing or reviewing code: read `code-organization.md`, `code-quality.md`, `comments.md`, `error-escape.md`, and `line-breaks.md`.
       - When provisioning or changing development tools: read `dev-environment.md`.
+
+      # Machine-local Instructions
+
+      At the start of every session, read `${config.dotfiles.agents.localInstructions}` if it exists and follow it too: it holds machine-local instructions that stay out of this configuration.
     '';
   };
 

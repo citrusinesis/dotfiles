@@ -5,6 +5,7 @@
     ./antigravity
     ./claude-code
     ./codex
+    ./local-instructions.nix
     ./mcp-servers.nix
     ./paseo.nix
   ];
