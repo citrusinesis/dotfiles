@@ -13,5 +13,6 @@ in
   programs.mcp.servers.xcode = {
     command = "/usr/bin/xcrun";
     args = [ "mcpbridge" ];
+    env.DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer";
   };
 }
