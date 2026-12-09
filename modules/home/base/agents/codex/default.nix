@@ -1,8 +1,9 @@
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 {
   programs.codex = {
     enable = true;
     package = pkgs.llm-agents.codex;
+    enableMcpIntegration = true;
     settings = {
       model_reasoning_effort = "medium";
       service_tier = "default";
@@ -10,7 +11,6 @@
       approvals_reviewer = "user";
       sandbox_mode = "danger-full-access";
       personality = "pragmatic";
-      mcp_servers = config.dotfiles.agents.mcpServers;
     };
     context = ''
       # Codex instructions

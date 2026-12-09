@@ -1,5 +1,4 @@
 {
-  config,
   lib,
   pkgs,
   ...
@@ -14,25 +13,23 @@ let
   ];
 in
 {
-  home.packages = [ pkgs.llm-agents.antigravity-cli ];
+  programs.antigravity-cli = {
+    enable = true;
+    package = pkgs.llm-agents.antigravity-cli;
+    enableMcpIntegration = true;
+    context.GEMINI = ''
+      ${inlineRules}
 
-  home.file =
-    lib.mapAttrs' (
-      name: path: lib.nameValuePair ".gemini/config/skills/${name}" { source = path; }
-    ) sharedSkills
-    // {
-      ".gemini/config/mcp_config.json".text = builtins.toJSON {
-        mcpServers = config.dotfiles.agents.mcpServers;
-      };
-      ".gemini/GEMINI.md".text = ''
-        ${inlineRules}
+      # Shared Coding and Environment Rules
 
-        # Shared Coding and Environment Rules
+      Additional instruction files live in `${../rules}`:
 
-        Additional instruction files live in `${../rules}`:
+      - Before writing or reviewing code: read `code-organization.md`, `code-quality.md`, `comments.md`, `error-escape.md`, and `line-breaks.md`.
+      - When provisioning or changing development tools: read `dev-environment.md`.
+    '';
+  };
 
-        - Before writing or reviewing code: read `code-organization.md`, `code-quality.md`, `comments.md`, `error-escape.md`, and `line-breaks.md`.
-        - When provisioning or changing development tools: read `dev-environment.md`.
-      '';
-    };
+  home.file = lib.mapAttrs' (
+    name: path: lib.nameValuePair ".gemini/config/skills/${name}" { source = path; }
+  ) sharedSkills;
 }

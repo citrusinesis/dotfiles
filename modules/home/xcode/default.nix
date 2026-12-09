@@ -10,7 +10,7 @@ in
     "${userData}/KeyBindings/Zed.idekeybindings".text = import ./keybindings.nix { inherit lib; };
   };
 
-  dotfiles.agents.mcpServers.xcode = {
+  programs.mcp.servers.xcode = {
     command = "/usr/bin/xcrun";
     args = [ "mcpbridge" ];
   };

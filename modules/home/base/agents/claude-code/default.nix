@@ -35,6 +35,6 @@ in
     commandsDir = ./commands;
     skills = sharedSkills;
 
-    mcpServers = config.dotfiles.agents.mcpServers;
+    enableMcpIntegration = true;
   };
 }
