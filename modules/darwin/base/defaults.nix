@@ -64,7 +64,8 @@
 
     menuExtraClock = {
       ShowAMPM = lib.mkDefault false;
-      ShowDate = lib.mkDefault 1;
+      ShowDate = lib.mkDefault 2;
+      ShowDayOfWeek = lib.mkDefault false;
     };
 
     screencapture = {
