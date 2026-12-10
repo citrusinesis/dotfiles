@@ -3,7 +3,9 @@
 {
   system.defaults = {
     dock = {
-      autohide = lib.mkDefault false;
+      autohide = lib.mkDefault true;
+      autohide-delay = lib.mkDefault 0.1;
+      autohide-time-modifier = lib.mkDefault 0.6;
       expose-group-apps = lib.mkDefault true;
       launchanim = lib.mkDefault true;
       mineffect = lib.mkDefault "genie";
