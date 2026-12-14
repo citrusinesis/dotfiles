@@ -14,6 +14,7 @@
   ];
 
   dotfiles.casks = [
+    "betterdisplay"
     "cloudflare-warp"
     "ddpm"
     "lm-studio"
