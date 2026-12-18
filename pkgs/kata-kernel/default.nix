@@ -13,11 +13,11 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "kata-kernel";
-  version = "4.4.0";
+  version = "4.5.0";
 
   src = fetchurl {
     url = "https://github.com/kata-containers/kata-containers/releases/download/${finalAttrs.version}/kata-static-${finalAttrs.version}-arm64.tar.zst";
-    hash = "sha256-ndRAfUt1aFj+nOMzIqYF9akydDg5qOxHEI6FE9zDqqM=";
+    hash = "sha256-2XNkSISh/LO8t1RHlpWwYGxWWnHs+xwujnRwsG3wUo8=";
   };
 
   nativeBuildInputs = [
