@@ -2,7 +2,11 @@
 {
   programs.codex = {
     enable = true;
-    package = pkgs.llm-agents.codex;
+    package =
+      if pkgs.stdenv.hostPlatform.system == "aarch64-darwin" then
+        pkgs.codex-bin
+      else
+        pkgs.llm-agents.codex;
     enableMcpIntegration = true;
     mutableSettings = true;
     settings = {

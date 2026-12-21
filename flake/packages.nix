@@ -12,7 +12,12 @@
         config.allowUnfree = true;
       };
       customPackages = {
-        inherit (pkgs) apple-container helium-browser kata-kernel;
+        inherit (pkgs)
+          apple-container
+          codex-bin
+          helium-browser
+          kata-kernel
+          ;
       };
       allPlatformUpdateScripts = lib.mapAttrs (_: package: package.updateScript) customPackages;
     in
