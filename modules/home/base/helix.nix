@@ -15,11 +15,15 @@ in
 {
   programs.helix = {
     enable = true;
+    defaultEditor = true;
 
     extraPackages = with pkgs; [
       golangci-lint-langserver
       markdown-oxide
       marksman
+      taplo
+      texlab
+      tinymist
       typos-lsp
     ];
 
@@ -128,6 +132,18 @@ in
             "marksman"
             "markdown-oxide"
           ];
+        }
+        {
+          name = "toml";
+          language-servers = withTypos [ "taplo" ];
+        }
+        {
+          name = "typst";
+          language-servers = withTypos [ "tinymist" ];
+        }
+        {
+          name = "latex";
+          language-servers = withTypos [ "texlab" ];
         }
       ];
     };

@@ -20,7 +20,6 @@
     ./tmux.nix
     ./zoxide.nix
     ./languages
-    ./nixvim
     ./direnv.nix
     ./git.nix
     ./gpg.nix
