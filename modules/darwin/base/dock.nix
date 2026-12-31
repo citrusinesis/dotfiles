@@ -27,6 +27,7 @@
     };
 
     WindowManager = {
+      AutoHide = lib.mkDefault true;
       GloballyEnabled = lib.mkDefault true;
     };
   };
