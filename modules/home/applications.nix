@@ -6,6 +6,7 @@
     "claude"
     "element"
     "getoutline"
+    "google-gemini"
     "helium-browser"
     "linear"
     "logi-options+"
